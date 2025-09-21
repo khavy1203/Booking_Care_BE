@@ -1,5 +1,7 @@
 import clinicApiServices from "../service/clinicApiServices";
 import jwt from "jsonwebtoken";
+import ApiResponse from "../utils/ApiResponse";
+import controllerHandler from "../utils/controllerHandler";
 
 const getTopClinicHome = async (req, res) => {
   let limit = req.query.limit;
@@ -45,59 +47,26 @@ const readFunc = async (req, res) => {
     });
   }
 };
-const createFunc = async (req, res) => {
-  try {
-    //check validate
-    let data = await clinicApiServices.createClinic(req.body);
-    res.status(200).json({
-      EM: data.EM,
-      EC: data.EC,
-      DT: data.DT,
-    });
-  } catch (e) {
-    console.error("check error: ", e);
-    return res.status(500).json({
-      EM: "error from sever", //error message
-      EC: "-1", //error code
-      DT: "",
-    });
+const createFunc = controllerHandler(async (req) => {
+  const serviceResponse = await clinicApiServices.createClinic(req.body);
+  return ApiResponse.fromService(serviceResponse, "Create clinic successfully");
+});
+
+const updateFunc = controllerHandler(async (req) => {
+  const serviceResponse = await clinicApiServices.updateClinic(req.body);
+  return ApiResponse.fromService(serviceResponse, "Update clinic successfully");
+});
+
+const deleteFunc = controllerHandler(async (req, res) => {
+  const clinicId = req.body?.id;
+
+  if (!clinicId) {
+    res.status(400).json(ApiResponse.error("Missing clinic id", "1").toJSON());
+    return;
   }
-};
-const updateFunc = async (req, res) => {
-  try {
-    let data = await clinicApiServices.updateClinic(req.body);
-    res.status(200).json({
-      EM: data.EM,
-      EC: data.EC,
-      DT: data.DT,
-    });
-  } catch (e) {
-    console.error("check error: ", e);
-    return res.status(500).json({
-      EM: "error from sever", //error message
-      EC: "-1", //error code
-      DT: "",
-    });
-  }
-};
-const deleteFunc = async (req, res) => {
-  try {
-    console.log("check req.body delete func >>>> ", req.body.id);
-    let data = await clinicApiServices.deleteClinic(req.body.id);
-    res.status(200).json({
-      EM: data.EM,
-      EC: data.EC,
-      DT: data.DT,
-    });
-  } catch (e) {
-    console.error("check error: ", e);
-    return res.status(500).json({
-      EM: "error from sever", //error message
-      EC: "-1", //error code
-      DT: "",
-    });
-  }
-};
+  const serviceResponse = await clinicApiServices.deleteClinic(clinicId);
+  return ApiResponse.fromService(serviceResponse, "Delete clinic successfully");
+});
 
 const fetchDoctorOfCLinic = async (req, res) => {
   try {
